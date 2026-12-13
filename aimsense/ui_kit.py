@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import os
 from pathlib import Path
 import sys
@@ -50,9 +51,58 @@ def load_brand_logo(name: str = "logo_header.png") -> Optional[pygame.Surface]:
     if not p.is_file():
         return None
     try:
-        return pygame.image.load(str(p)).convert_alpha()
+        surf = pygame.image.load(str(p))
+        if pygame.display.get_surface() is not None:
+            return surf.convert_alpha()
+        return surf
     except Exception:
         return None
+
+
+def apply_windows_app_id(app_id: str = "AimSense.Lab.Desktop") -> None:
+    """Assign an explicit Windows AppUserModelID so the taskbar uses our custom icon."""
+    if os.name == "nt":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(app_id)
+        except Exception:
+            pass
+
+
+def apply_window_icon(icon_surf: Optional[pygame.Surface] = None) -> None:
+    """Set Pygame display icon plus native Win32 WM_SETICON (small & big) for the taskbar."""
+    surf = icon_surf if icon_surf is not None else load_brand_logo("logo_badge_64.png")
+    if surf is not None:
+        try:
+            pygame.display.set_icon(surf)
+        except Exception:
+            pass
+
+    if os.name != "nt" or os.environ.get("SDL_VIDEODRIVER") == "dummy":
+        return
+
+    ico_path = resource_path(os.path.join("assets", "aimsense.ico"))
+    if not ico_path.is_file():
+        return
+
+    try:
+        wm_info = pygame.display.get_wm_info()
+        hwnd = wm_info.get("window")
+        if not hwnd:
+            return
+        user32 = ctypes.windll.user32
+        WM_SETICON = 0x0080
+        ICON_SMALL = 0
+        ICON_BIG = 1
+        IMAGE_ICON = 1
+        LR_LOADFROMFILE = 0x0010
+        hicon_sm = user32.LoadImageW(None, str(ico_path), IMAGE_ICON, 32, 32, LR_LOADFROMFILE)
+        hicon_bg = user32.LoadImageW(None, str(ico_path), IMAGE_ICON, 64, 64, LR_LOADFROMFILE)
+        if hicon_sm:
+            user32.SendMessageW(hwnd, WM_SETICON, ICON_SMALL, hicon_sm)
+        if hicon_bg:
+            user32.SendMessageW(hwnd, WM_SETICON, ICON_BIG, hicon_bg)
+    except Exception:
+        pass
 
 
 class UIViewport:

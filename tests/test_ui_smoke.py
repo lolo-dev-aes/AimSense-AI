@@ -3,7 +3,7 @@
 import os
 import pygame
 
-from aimsense.app import AimSenseApp
+from aimsense.app import AimSenseApp, run_intro_splash
 from aimsense.optimizer import SensitivityOptimizer
 from aimsense.renderer3d import CrosshairConfig, RangeRenderer3D
 from aimsense.scenarios import ScenarioDirector
@@ -146,6 +146,16 @@ def test_app_tabs_render_smoke(tmp_path, monkeypatch):
         assert app2.profile.resolution == "1366x768"
         assert app2.profile.sound_enabled is False
         assert app2.sound.enabled is False
+        assert app2._icon_surf is not None
+        assert app2._logo_raw is not None
         assert app2.screen.get_size() == (1366, 768)
+    finally:
+        pygame.quit()
+
+
+def test_intro_splash_smoke():
+    os.environ["SDL_VIDEODRIVER"] = "dummy"
+    try:
+        assert run_intro_splash(duration_s=0.05) is True
     finally:
         pygame.quit()

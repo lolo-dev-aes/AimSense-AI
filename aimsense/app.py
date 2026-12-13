@@ -63,6 +63,8 @@ from aimsense.ui_kit import (
     Button,
     NumericInput,
     UIViewport,
+    apply_window_icon,
+    apply_windows_app_id,
     draw_badge,
     draw_card,
     draw_fallback_logo,
@@ -93,25 +95,21 @@ class AimSenseApp:
                 ctypes.windll.user32.SetProcessDPIAware()
             except Exception:
                 pass
+        apply_windows_app_id()
         os.environ.setdefault("SDL_MOUSE_RELATIVE_SPEED_SCALE", "1.0")
         os.environ.setdefault("SDL_HINT_RENDER_SCALE_QUALITY", "2")
 
         pygame.init()
         pygame.display.set_caption("AimSense Lab — Calibración Bayesiana & Entrenamiento Progresivo")
-        icon_surf = load_brand_logo("logo_badge_64.png")
-        if icon_surf is not None:
-            try:
-                pygame.display.set_icon(icon_surf)
-            except Exception:
-                pass
-        self._logo_raw: Optional[pygame.Surface] = load_brand_logo("logo_header.png")
-        self._logo_scaled: Optional[pygame.Surface] = None
-        self._logo_scaled_px: int = 0
 
         self.width, self.height = LOGICAL_W, LOGICAL_H
         self.profile: UserProfile = load_profile()
         self.screen = pygame.display.set_mode((LOGICAL_W, LOGICAL_H))
         self.vp = UIViewport(self.screen)
+        self._icon_surf: Optional[pygame.Surface] = load_brand_logo("logo_badge_64.png")
+        self._logo_raw: Optional[pygame.Surface] = load_brand_logo("logo_header.png")
+        self._logo_scaled: Optional[pygame.Surface] = None
+        self._logo_scaled_px: int = 0
         self._apply_display_mode(self.profile.fullscreen, self.profile.resolution)
         self.clock = pygame.time.Clock()
         self.sound = SoundEngine(enabled=self.profile.sound_enabled)
@@ -265,6 +263,7 @@ class AimSenseApp:
         self.vp.configure(self.screen)
         self._logo_scaled = None
         self._rebuild_fonts()
+        apply_window_icon(getattr(self, "_icon_surf", None))
 
     def _toggle_fullscreen(self) -> None:
         self.profile.fullscreen = not self.profile.fullscreen
@@ -1847,6 +1846,144 @@ class AimSenseApp:
         pygame.quit()
 
 
+def run_intro_splash(duration_s: float = 2.2) -> bool:
+    """
+    Display a borderless Easy-Anti-Cheat-style tactical launcher splash before the main window opens.
+    Returns True to continue into the app, False if the user closed the window during startup.
+    """
+    if os.name == "nt":
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+    apply_windows_app_id()
+    os.environ["SDL_VIDEO_CENTERED"] = "1"
+    pygame.init()
+
+    w, h = 560, 292
+    is_dummy = os.environ.get("SDL_VIDEODRIVER") == "dummy"
+    flags = 0 if is_dummy else pygame.NOFRAME
+    pygame.display.set_caption("AimSense Lab — Iniciando")
+    splash_screen = pygame.display.set_mode((w, h), flags)
+    icon_surf = load_brand_logo("logo_badge_64.png")
+    logo_surf = load_brand_logo("logo_header.png")
+    apply_window_icon(icon_surf)
+
+    f_title = pygame.font.SysFont("Segoe UI", 26, bold=True)
+    f_sub = pygame.font.SysFont("Segoe UI", 12, bold=True)
+    f_step = pygame.font.SysFont("Segoe UI", 13)
+    f_meta = pygame.font.SysFont("Consolas", 12, bold=True)
+    f_hint = pygame.font.SysFont("Segoe UI", 11)
+
+    steps = [
+        (0.00, "Verificando perfil local y calibraciones..."),
+        (0.24, "Inicializando motor gráfico 3D y raycast..."),
+        (0.50, "Cargando optimizador Bayesiano (GP)..."),
+        (0.76, "Preparando audio táctico y telemetría..."),
+        (0.92, "Listo — Abriendo AimSense Lab"),
+    ]
+
+    clock = pygame.time.Clock()
+    logo_scaled = pygame.transform.smoothscale(logo_surf, (74, 74)) if logo_surf is not None else None
+    elapsed = 0.0
+    total = max(0.02, float(duration_s))
+
+    while elapsed < total:
+        dt = min(0.05, clock.tick(60) / 1000.0)
+        elapsed += dt
+        for ev in pygame.event.get():
+            if ev.type == pygame.QUIT:
+                return False
+            if ev.type == pygame.KEYDOWN:
+                if ev.key == pygame.K_ESCAPE:
+                    return False
+                if ev.key in (pygame.K_SPACE, pygame.K_RETURN):
+                    elapsed = total
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                elapsed = total
+
+        raw_p = min(1.0, elapsed / total)
+        # Smooth ease-out curve for progress bar
+        progress = 1.0 - (1.0 - raw_p) ** 2.1
+
+        status_text = steps[0][1]
+        for threshold, txt in steps:
+            if raw_p >= threshold:
+                status_text = txt
+
+        splash_screen.fill(BG)
+        # Lower status strip
+        pygame.draw.rect(splash_screen, BG_SEC, (0, 210, w, h - 210))
+        pygame.draw.line(splash_screen, BORDER_SUBTLE, (0, 210), (w, 210), 1)
+        # Outer border + emerald top rule
+        pygame.draw.rect(splash_screen, BORDER, (0, 0, w, h), width=1)
+        pygame.draw.line(splash_screen, ACCENT, (0, 1), (w, 1), 3)
+
+        # Corner tactical brackets
+        for cx, cy, dx, dy in (
+            (16, 18, 1, 1),
+            (w - 17, 18, -1, 1),
+            (16, 194, 1, -1),
+            (w - 17, 194, -1, -1),
+        ):
+            pygame.draw.line(splash_screen, BORDER, (cx, cy), (cx + dx * 12, cy), 1)
+            pygame.draw.line(splash_screen, BORDER, (cx, cy), (cx, cy + dy * 12), 1)
+
+        # Center brand showcase
+        if logo_scaled is not None:
+            splash_screen.blit(logo_scaled, (38, 66))
+        else:
+            pygame.draw.circle(splash_screen, ACCENT, (75, 103), 30, 3)
+
+        t1 = f_title.render("AIMSENSE", True, TEXT)
+        t2 = f_title.render("LAB", True, ACCENT)
+        splash_screen.blit(t1, (130, 68))
+        splash_screen.blit(t2, (130 + t1.get_width() + 8, 68))
+
+        sub_lbl = f_sub.render("TACTICAL PERFORMANCE ENGINE", True, MUTED)
+        splash_screen.blit(sub_lbl, (130, 102))
+
+        ver_bg = pygame.Rect(130, 128, 72, 22)
+        pygame.draw.rect(splash_screen, CARD_ELEV, ver_bg, border_radius=11)
+        pygame.draw.rect(splash_screen, BLUE, ver_bg, width=1, border_radius=11)
+        v_txt = f_meta.render("v1.2 BETA", True, BLUE)
+        splash_screen.blit(v_txt, (ver_bg.centerx - v_txt.get_width() // 2, ver_bg.centery - v_txt.get_height() // 2))
+
+        sec_txt = f_hint.render("100% LOCAL · SIN TELEMETRÍA EXTERNA", True, DISABLED)
+        splash_screen.blit(sec_txt, (214, 132))
+
+        # Status text + percentage + animated bar in bottom strip
+        st_lbl = f_step.render(status_text, True, TEXT)
+        pct_lbl = f_meta.render(f"{int(round(progress * 100)):3d}%", True, MINT)
+        splash_screen.blit(st_lbl, (26, 224))
+        splash_screen.blit(pct_lbl, (w - 26 - pct_lbl.get_width(), 224))
+
+        bar_rect = pygame.Rect(26, 252, w - 52, 8)
+        pygame.draw.rect(splash_screen, INPUT_BG, bar_rect, border_radius=4)
+        fill_w = max(8, int(round(bar_rect.w * progress)))
+        pygame.draw.rect(splash_screen, ACCENT, (bar_rect.x, bar_rect.y, fill_w, bar_rect.h), border_radius=4)
+        # Bright leading tip on progress bar
+        tip_w = min(fill_w, 18)
+        pygame.draw.rect(
+            splash_screen,
+            MINT,
+            (bar_rect.x + fill_w - tip_w, bar_rect.y, tip_w, bar_rect.h),
+            border_radius=4,
+        )
+
+        hint_lbl = f_hint.render("Clic o ESPACIO para continuar", True, DISABLED)
+        splash_screen.blit(hint_lbl, (w - 26 - hint_lbl.get_width(), 268))
+
+        pygame.display.flip()
+
+    os.environ.pop("SDL_VIDEO_CENTERED", None)
+    pygame.display.quit()
+    return True
+
+
 def main() -> None:
+    if not run_intro_splash():
+        pygame.quit()
+        return
     app = AimSenseApp()
     app.run()

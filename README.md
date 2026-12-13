@@ -1,52 +1,34 @@
-# AimSense Lab — Calibración Bayesiana & Entrenamiento Progresivo
+# AimSense Lab
 
-Herramienta de escritorio 100% local, gratuita y sin suscripciones diseñada para optimizar tu sensibilidad mediante **Optimización Bayesiana (Gaussian Process)** y **análisis biomecánico** en **múltiples juegos** (**Fortnite**, **Apex Legends**, **Overwatch 2**, **Valorant**, **CS2** y **Rainbow Six Siege**).
+Herramienta local y gratuita para calibrar sensibilidad con **Optimización Bayesiana (Gaussian Process)** y entrenar puntería 3D en **Fortnite**, **Valorant**, **CS2**, **Apex Legends**, **Overwatch 2** y **Rainbow Six Siege**.
 
-## Qué incluye
+## Qué trae
 
-1. **Programa Progresivo de 5 Etapas (con ajuste adaptativo por etapa)**
-   - **Etapa 1 · Control Puro:** `Tracking Puro 3D` (sin arma ni clics) para medir fluidez base.
-   - **Etapa 2 · Cadencia y Anti-Spam:** tiros semi-automáticos con límite de cadencia real.
-   - **Etapa 3 · Control de Bloom:** solo dispersión dinámica (first-shot accuracy + control de ráfagas).
-   - **Etapa 4 · Control de Recoil:** `Tracking + Disparo` sobre objetivos con HP compensando retroceso.
-   - **Etapa 5 · Combate Pro Completo:** recoil + bloom + munición + recarga `[R]` y mira lejana.
-   - También incluye **Calibración Rápida Bayesiana** (sin recoil ni bloom) y exportación completa a **`.txt`** (`Descargar .TXT`).
+- **Calibración Progresiva (5 etapas) y Rápida:** ajusta tu `cm/360` por etapas (tracking, semi-auto, bloom, recoil y combate completo) con reporte descargable en `.TXT`.
+- **Fortnite nativo:** carga directa de los 4 valores reales (`Eje X`, `Eje Y`, `Objetivo` y `Mira`) + `DPI`.
+- **Entrenamiento 3D + Warmup Diario (3m):** 8 escenarios, 3 dificultades, 6 armas con recarga (`R`) y límite anti-spam, además de reglas separadas de recoil y bloom.
+- **Conversor universal:** conversión física exacta por `cm/360` y `eDPI`.
+- **Analíticas multi-día:** comparativa de sesiones, balance overshoot/undershoot, audio táctico opcional y exportación a `.CSV`.
+- **Pantalla y mira:** crosshair configurable, modo ventana / pantalla completa (`F11`) y soporte para `1280×720`, `1366×768`, `1600×900`, `1920×1080` y `2560×1440`.
 
-2. **Entrenamiento Libre con Dificultad, Armas y Reglas**
-   - **3 Dificultades:** `Principiante`, `Intermedio` y `Difícil (Pro)` (escalan tamaño, velocidad, recoil y bloom).
-   - **Armas reales:** `Sin arma` (Tracking Puro), `Pistola Táctica (Semi)`, `Escopeta Pump (Semi)`, `Fusil AR (Auto)`, `Subfusil SMG (Auto)` y `Francotirador (Scope)` con cadencia anti-spam, cargador y recarga `[R]`.
-   - **4 Reglas de Mecánica:** `Puro`, `Solo Bloom`, `Solo Recoil` y `Completo`.
-   - **8 Escenarios 3D:** `Micro-Flick`, `Wide Flick & Giros`, `Angle Hold`, `Strafe Peek`, `Tracking Puro 3D`, `Tracking + Disparo`, `Box-Fight & Shotgun` y `Mira / Scope Lejana`.
-   - **Warmup Diario (3m):** rutina guiada de 4 rondas encadenadas (40s c/u) con tu sensibilidad actual.
+## Descarga rápida (`.exe`)
 
-3. **Conversor Universal de Sensibilidad**
-   - Conversión física exacta preservando `cm/360` y `eDPI` entre **Valorant**, **CS2 / CS:GO**, **Apex Legends**, **Overwatch 2**, **Fortnite (%)** y **Rainbow Six Siege**.
+1. Entra a **Releases** (a la derecha en GitHub) y descarga **`AimSense-AI.exe`**.
+2. Ejecútalo directo (si sale Windows SmartScreen: **Más información → Ejecutar de todas formas**).
+3. Tu perfil e historial se guardan en `%LOCALAPPDATA%\AimSenseLab\profile.json`.
 
-4. **Analíticas Multi-Día, Audio Táctico y Personalización**
-   - Comparativa Día 1 vs Hoy, precisión media, tendencia Overshoot/Undershoot y exportación **`Exportar Historial (.CSV)`** compatible con Excel.
-   - **Audio táctico procedural** (`disparo`, `hitmarker`, `headshot`, `recarga`, `bloqueo anti-spam`) con interruptor **Sonido ON/OFF** en `Ajustes` (sin archivos externos).
-   - Historial y ajustes persistentes en `%LOCALAPPDATA%\AimSenseLab\profile.json`, selector de resoluciones (`1280×720`, `1366×768`, `1600×900`, `1920×1080`, `2560×1440`), pantalla completa adaptativa (`F11`) y mira configurable.
+## Desde código fuente
 
-## Descarga rápida para probar (sin instalar Python)
+Requiere **Python 3.10+**:
 
-1. Entra a la sección **Releases** (a la derecha en GitHub) y descarga **`AimSense-AI.exe`**.
-2. Haz doble clic en `AimSense-AI.exe` (si Windows muestra SmartScreen por ser una app personal sin firma, pulsa **Más información → Ejecutar de todas formas**).
-3. El programa guardará automáticamente tu perfil e historial en `%LOCALAPPDATA%\AimSenseLab\profile.json` (mantiene tus ajustes entre versiones del `.exe`).
-
-## Instalación rápida desde código fuente (opcional)
-
-1. Instala **Python 3.10+** (marcando **"Add python.exe to PATH"** en el instalador).
-2. Haz doble clic en `setup_amigos.bat` (crea el entorno virtual `.venv` e instala las dependencias automáticamente).
-
-## Cómo ejecutarlo
-
-Haz doble clic en `run_aimsense.bat` o ejecuta desde PowerShell en esta carpeta:
+1. Ejecuta `setup_amigos.bat` para instalar el entorno `.venv`.
+2. Inicia con `run_aimsense.bat` o desde PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-## Cómo correr los tests
+Tests:
 
 ```powershell
 .\.venv\Scripts\pytest.exe
