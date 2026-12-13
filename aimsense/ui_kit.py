@@ -18,7 +18,6 @@ BG = (11, 16, 24)           # #0B1018
 BG_SEC = (17, 26, 39)       # #111A27
 CARD = (23, 35, 51)         # #172333
 CARD_ELEV = (28, 42, 59)    # #1C2A3B
-CARD_ALT = CARD_ELEV
 INPUT_BG = (13, 20, 30)     # #0D141E
 GRID_LINE = (30, 44, 62)    # #1E2C3E
 BORDER = (41, 59, 80)       # #293B50
@@ -106,7 +105,7 @@ def apply_window_icon(icon_surf: Optional[pygame.Surface] = None) -> None:
 
 
 class UIViewport:
-    """Maps a 1280x720 logical UI grid to crisp native window/fullscreen pixels."""
+    """Resolution-independent logical (1280x720) to physical pixel mapper."""
 
     def __init__(self, surface: pygame.Surface) -> None:
         self.surface = surface

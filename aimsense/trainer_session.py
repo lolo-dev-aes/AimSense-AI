@@ -200,7 +200,7 @@ def run_fps_round(
                 pygame.draw.line(screen, (56, 165, 255), (px_box + 16, py_box + 1), (px_box + pw_box - 16, py_box + 1), 2)
                 p_lbl = font_lg.render("PAUSA", True, (234, 241, 250))
                 screen.blit(p_lbl, (w // 2 - p_lbl.get_width() // 2, py_box + int(28 * sc)))
-                h1 = font_sm.render("ESC o R: Continuar   ·   Q: Salir al menú", True, (147, 164, 185))
+                h1 = font_sm.render("ESC o R: Seguir   ·   Q: Volver al menú", True, (147, 164, 185))
                 screen.blit(h1, (w // 2 - h1.get_width() // 2, py_box + int(86 * sc)))
                 pygame.display.flip()
                 continue
@@ -400,12 +400,12 @@ def run_fps_round(
             pygame.draw.line(screen, accent_bar_col, (wb_x + 1, wb_y + 8), (wb_x + 1, wb_y + wb_h - 8), 2)
 
             if spec.is_continuous_track:
-                w_line1 = "TRACKING PURO — NO DISPARE"
+                w_line1 = "TRACKING PURO — NO DISPARES"
                 w_line2 = f"Dificultad: {diff_spec.name}"
                 ammo_frac = 1.0
             elif weapon.is_reloading:
                 w_line1 = f"{weapon.spec.name} — RECARGANDO ({weapon.reloading_left:.1f}s)"
-                w_line2 = "Espera a completar la recarga..."
+                w_line2 = "Espera a que recargue..."
                 ammo_frac = 0.0
             elif weapon.use_ammo:
                 w_line1 = f"{weapon.spec.name}   |   {weapon.ammo}/{weapon.spec.mag_size}"

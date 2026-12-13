@@ -220,13 +220,13 @@ def export_calibration_report_txt(
     profile: UserProfile,
     output_path: Optional[Path] = None,
 ) -> Path:
-    """Export complete calibration results, round breakdown, and AI advice to a .txt file."""
+    """Export calibration results, round breakdown, and recommendations to a .txt file."""
     now = datetime.now()
     if output_path is None:
         downloads = Path.home() / "Downloads"
         target_dir = downloads if downloads.is_dir() else (DEFAULT_DATA_DIR / "reportes")
         target_dir.mkdir(parents=True, exist_ok=True)
-        fname = f"AimSense_AI_{profile.game_id}_{now.strftime('%Y%m%d_%H%M%S')}.txt"
+        fname = f"AimSense_{profile.game_id}_{now.strftime('%Y%m%d_%H%M%S')}.txt"
         output_path = target_dir / fname
     else:
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -237,14 +237,14 @@ def export_calibration_report_txt(
 
     lines: List[str] = [
         "======================================================================",
-        "               AIMSENSE AI - REPORTE DE CALIBRACION                   ",
+        "                 AIMSENSE - REPORTE DE CALIBRACION                    ",
         "======================================================================",
         f"Fecha y hora        : {now.strftime('%Y-%m-%d %H:%M:%S')}",
         f"Juego               : {gspec.name} (FOV {gspec.default_hfov} deg)",
         f"DPI del mouse       : {int(profile.dpi)} DPI",
         f"Sensibilidad base   : {format_sens(base_sens, profile.game_id)} ({result.baseline_cm_360:.1f} cm/360)",
         "",
-        "--- SENSIBILIDAD OPTIMA RECOMENDADA POR IA ---------------------------",
+        "--- SENSIBILIDAD OPTIMA RECOMENDADA ----------------------------------",
         f"Distancia fisica    : {result.optimal_cm_360:.1f} cm/360",
         f"Sensibilidad {gspec.name:<15}: {format_sens(opt_sens, profile.game_id)} (eDPI: {compute_edpi(opt_sens, profile.dpi):.0f})",
         f"Confianza del modelo: {result.confidence_pct:.1f}%",
@@ -269,7 +269,7 @@ def export_calibration_report_txt(
         eq = cm360_to_sens(result.optimal_cm_360, profile.dpi, gid)
         lines.append(f"  - {g.name:<20}: {format_sens(eq, gid)}")
 
-    lines.extend(["", "--- DIAGNOSTICO BIOMECANICO DEL ASISTENTE IA -----------------------"])
+    lines.extend(["", "--- LECTURA DE TU PUNTERIA -------------------------------------------"])
     for d in result.diagnosis_lines:
         lines.append(f"  * {d}")
 
@@ -365,7 +365,7 @@ def export_sessions_csv(
         downloads = Path.home() / "Downloads"
         target_dir = downloads if downloads.is_dir() else (DEFAULT_DATA_DIR / "reportes")
         target_dir.mkdir(parents=True, exist_ok=True)
-        output_path = target_dir / f"AimSense_Lab_Historial_{now.strftime('%Y%m%d_%H%M%S')}.csv"
+        output_path = target_dir / f"AimSense_Historial_{now.strftime('%Y%m%d_%H%M%S')}.csv"
     else:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

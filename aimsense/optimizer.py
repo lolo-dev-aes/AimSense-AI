@@ -1,4 +1,4 @@
-"""Local Bayesian + Biomechanical AI Sensitivity Optimizer (100% offline, NumPy)."""
+"""Offline sensitivity calibrator (1D Gaussian Process + aim telemetry, NumPy)."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ class CalibrationResult:
 
 
 class SensitivityOptimizer:
-    """Adaptive local optimizer combining 1D Gaussian Process BO with aim biomechanics."""
+    """Offline 1D Gaussian Process sensitivity optimizer weighted by overshoot/undershoot."""
 
     def __init__(
         self,
@@ -221,7 +221,7 @@ class SensitivityOptimizer:
         """Suggest the next cm/360 sensitivity to test and a short Spanish rationale."""
         n = len(self.observations)
         if n == 0:
-            return round(self.base_cm_360, 1), "Ronda 1: Evaluando tu sensibilidad base actual."
+            return round(self.base_cm_360, 1), "Ronda 1: probando tu sensi actual como referencia."
 
         if n == 1:
             o0 = self.observations[0]
@@ -229,14 +229,14 @@ class SensitivityOptimizer:
             if bias >= 0.05:
                 cand = min(self.max_cm, self.base_cm_360 * 1.28)
                 reason = (
-                    f"Detecté overshoot ({int(o0.overshoot_rate*100)}%) o jitter; "
-                    "probando una sensibilidad más baja (más control)."
+                    f"Te pasaste en el {int(o0.overshoot_rate*100)}% de blancos o tembló la mira; "
+                    "pruebo una sensi más lenta para darte control."
                 )
             else:
                 cand = max(self.min_cm, self.base_cm_360 * 0.78)
                 reason = (
-                    f"Detecté undershoot ({int(o0.undershoot_rate*100)}%) o margen de velocidad; "
-                    "probando una sensibilidad más alta."
+                    f"Te quedaste corto en el {int(o0.undershoot_rate*100)}% de blancos; "
+                    "pruebo una sensi más rápida."
                 )
             return round(cand, 1), reason
 
@@ -246,10 +246,10 @@ class SensitivityOptimizer:
             # Test the opposite bracket from round 2
             if c1 > c0:
                 cand = max(self.min_cm, self.base_cm_360 * 0.76)
-                reason = "Explorando el extremo más rápido para acotar tu curva óptima."
+                reason = "Ahora probamos el lado rápido para cerrar tu rango bueno."
             else:
                 cand = min(self.max_cm, self.base_cm_360 * 1.30)
-                reason = "Explorando el extremo más lento para acotar tu curva óptima."
+                reason = "Ahora probamos el lado lento para cerrar tu rango bueno."
             return round(cand, 1), reason
 
         # Fit Gaussian Process over log(cm/360)
@@ -262,7 +262,7 @@ class SensitivityOptimizer:
             cand_cm = float(math.exp(grid_x[best_idx]))
             return (
                 round(cand_cm, 1),
-                "Ronda final de verificación en el punto óptimo estimado por el modelo Bayesiano.",
+                "Última ronda: confirmando el punto que mejor te rindió en la curva.",
             )
 
         # Expected Improvement (EI) acquisition with gentle biomechanical guidance
@@ -291,15 +291,15 @@ class SensitivityOptimizer:
 
         cand_cm = float(math.exp(grid_x[idx]))
         if bio_bias > 0.15:
-            hint = "priorizando estabilidad ante overshoot/jitter"
+            hint = "buscando más control para frenar overshoot/temblor"
         elif bio_bias < -0.15:
-            hint = "compensando undershoot para acelerar tus flicks"
+            hint = "subiendo un poco el ritmo por undershoot"
         else:
-            hint = "refinando el pico de la curva Bayesiana"
-        return round(cand_cm, 1), f"Búsqueda Bayesiana (EI): {hint}."
+            hint = "afinando alrededor de tu mejor puntuación"
+        return round(cand_cm, 1), f"Siguiente prueba: {hint}."
 
     def finalize(self, game_id: str, dpi: float) -> CalibrationResult:
-        """Compute optimal sensitivity, confidence, curve data, and AI coach diagnosis."""
+        """Compute optimal sensitivity, confidence, curve data, and player recommendations."""
         if not self.observations:
             raise ValueError("No hay rondas registradas para calcular la sensibilidad óptima.")
 
@@ -372,8 +372,8 @@ class SensitivityOptimizer:
             )
 
         diagnosis.append(
-            f"Tu mejor rendimiento medido fue {best_obs.score:.1f}/100 en {best_obs.cm_per_360:.1f} cm/360 "
-            f"({best_obs.accuracy_pct:.1f}% precisión, {best_obs.path_efficiency*100:.0f}% control/eficiencia de trazo)."
+            f"Tu mejor ronda fue {best_obs.score:.1f}/100 en {best_obs.cm_per_360:.1f} cm/360 "
+            f"({best_obs.accuracy_pct:.1f}% de acierto, {best_obs.path_efficiency*100:.0f}% trazo recto)."
         )
 
         # Player-personalized Y-axis, ADS (Targeting), and Scope optimization
@@ -433,20 +433,20 @@ class SensitivityOptimizer:
 
         if game_spec.category == "tracking_br":
             if avg_acc < 68.0:
-                tips.append("Practica 'Tracking Puro 3D' (sin disparo) y luego 'Tracking + Disparo' con AR para dominar planeos y saltos.")
+                tips.append("Haz unas rondas de 'Tracking Puro 3D' y 'Tracking + Disparo' con AR para no perder el blanco al moverse.")
             if avg_eff < 0.78:
-                tips.append("Entrena 'Box-Fight & Shotgun' y 'Wide Flick & Giros' para girar rápido y frenar limpio en la cabeza.")
+                tips.append("Juega 'Box-Fight & Shotgun' y 'Wide Flick & Giros' para girar rápido y frenar en seco.")
             if not tips:
-                tips.append("Gran balance entre tracking y flicks cercanos: prueba esta sensibilidad 5–7 días en Fortnite/BR sin modificarla.")
+                tips.append("Buen balance entre tracking y flicks cercanos: prueba esta sensi 5–7 días sin tocarla antes de volver a cambiar.")
         else:
             if avg_acc < 78.0:
-                tips.append("Prioriza confirmar el centro del objetivo antes de disparar en 'Micro-Flick (Sixshot)' para subir de 80% de precisión.")
+                tips.append("Tómate medio segundo para confirmar la cabeza en 'Micro-Flick (Sixshot)' en vez de disparar a ciegas.")
             if avg_eff < 0.78:
-                tips.append("Trabaja trazos rectos entre objetivos ('Wide Flick & Giros') relajando la muñeca para evitar curvas innecesarias.")
+                tips.append("Entrena trazos rectos en 'Wide Flick & Giros' sin corregir a mitad del camino.")
             if avg_hs < 60.0:
-                tips.append("Mantén la mira a altura de cabeza en 'Angle Hold' y 'Strafe Peek' para maximizar headshots al primer disparo.")
+                tips.append("Sostén la mira a altura de cabeza en 'Angle Hold' y 'Strafe Peek' para pegar al primer tiro.")
             if not tips:
-                tips.append("Excelente control biomecánico: mantén esta sensibilidad al menos 5-7 días sin cambiarla para consolidar memoria muscular.")
+                tips.append("Muy sólido el trazo: quédate con esta sensi entre 5 y 7 días sin moverla para fijar memoria muscular.")
 
         return CalibrationResult(
             optimal_cm_360=round(optimal_cm, 1),
@@ -531,14 +531,14 @@ def build_progressive_stages(game_id: str) -> List[ProgressiveStageSpec]:
             ),
             ProgressiveStageSpec(
                 stage_num=5,
-                title="Etapa 5: Combate Real (Recoil + Bloom + Mira)",
+                title="Etapa 5: Con todo (Recoil + Bloom + Mira)",
                 scenario_id="scope_precision",
                 difficulty_id="hard",
                 weapon_id="sniper",
                 mechanics_id="full",
                 aim_mode="scope",
                 duration_s=22.0,
-                goal_note="Nivel Pro completo con munición, recoil y bloom en mira lejana.",
+                goal_note="Modo tryhard con cargador, recoil y dispersión en mira lejana.",
             ),
         ]
 
@@ -553,7 +553,7 @@ def build_progressive_stages(game_id: str) -> List[ProgressiveStageSpec]:
             mechanics_id="pure",
             aim_mode="hipfire",
             duration_s=18.0,
-            goal_note="Tracking puro sin clics para detectar jitter y velocidad natural de muñeca.",
+            goal_note="Tracking puro sin clics para ver si te tiembla la mira o vas muy lento.",
         ),
         ProgressiveStageSpec(
             stage_num=2,
@@ -590,14 +590,14 @@ def build_progressive_stages(game_id: str) -> List[ProgressiveStageSpec]:
         ),
         ProgressiveStageSpec(
             stage_num=5,
-            title="Etapa 5: Competitivo Completo (Recoil + Bloom)",
+            title="Etapa 5: Con todo (Recoil + Bloom)",
             scenario_id="angle_hold",
             difficulty_id="hard",
             weapon_id="ar",
             mechanics_id="full",
             aim_mode="hipfire",
             duration_s=22.0,
-            goal_note="Nivel Pro completo con recarga, recoil y dispersión en peeks desde cobertura.",
+            goal_note="Modo tryhard con recarga, recoil y dispersión en peeks desde pilares.",
         ),
     ]
 
@@ -616,7 +616,7 @@ def build_warmup_stages(game_id: str) -> List[ProgressiveStageSpec]:
                 mechanics_id="pure",
                 aim_mode="ads",
                 duration_s=40.0,
-                goal_note="Suelta la muñeca y el brazo siguiendo planeos y curvas sin disparar.",
+                goal_note="Suelta el brazo siguiendo curvas sin disparar.",
             ),
             ProgressiveStageSpec(
                 stage_num=2,
@@ -642,14 +642,14 @@ def build_warmup_stages(game_id: str) -> List[ProgressiveStageSpec]:
             ),
             ProgressiveStageSpec(
                 stage_num=4,
-                title="Warmup 4/4: Tracking + Disparo Completo",
+                title="Warmup 4/4: Tracking + Disparo",
                 scenario_id="shoot_track",
                 difficulty_id="medium",
                 weapon_id="ar",
                 mechanics_id="full",
                 aim_mode="ads",
                 duration_s=40.0,
-                goal_note="Recoil + bloom + recarga antes de entrar a partida.",
+                goal_note="Recoil, bloom y recarga antes de entrar a partida.",
             ),
         ]
 
@@ -663,7 +663,7 @@ def build_warmup_stages(game_id: str) -> List[ProgressiveStageSpec]:
             mechanics_id="pure",
             aim_mode="hipfire",
             duration_s=40.0,
-            goal_note="Activa muñeca y antebrazo con seguimiento limpio sin clics.",
+            goal_note="Suelta el brazo con seguimiento limpio sin clics.",
         ),
         ProgressiveStageSpec(
             stage_num=2,
@@ -689,7 +689,7 @@ def build_warmup_stages(game_id: str) -> List[ProgressiveStageSpec]:
         ),
         ProgressiveStageSpec(
             stage_num=4,
-            title="Warmup 4/4: Angle Hold (Pro)",
+            title="Warmup 4/4: Angle Hold (Tryhard)",
             scenario_id="angle_hold",
             difficulty_id="hard",
             weapon_id="ar",

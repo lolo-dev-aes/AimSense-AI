@@ -241,7 +241,7 @@ class RangeRenderer3D:
         color: Tuple[int, int, int],
         width: int = 1,
     ) -> None:
-        # Subdivide lines that cross near plane cleanly
+        # Skip segment if either endpoint is behind near plane or far off-screen
         proj1 = self.project_point(p1[0], p1[1], p1[2], yaw_deg, pitch_deg)
         proj2 = self.project_point(p2[0], p2[1], p2[2], yaw_deg, pitch_deg)
         if proj1 is None or proj2 is None:
@@ -395,7 +395,6 @@ class RangeRenderer3D:
                 pygame.draw.circle(surface, (10, 12, 16), (cx, cy), dot_r + 1)
             pygame.draw.circle(surface, cfg.color, (cx, cy), dot_r)
 
-        # Hitmarker X
         if self.hitmarker_ttl > 0.0:
             col = (255, 72, 100) if self.hitmarker_headshot else (235, 245, 255)
             d1, d2 = 6, 13
@@ -476,14 +475,11 @@ class RangeRenderer3D:
                     is_primary=(t_obj.id == primary_target_id),
                 )
 
-        # Bullet tracers
         for tr in self.tracers:
             pygame.draw.line(surface, tr.color, tr.start_px, tr.end_px, 2)
 
-        # Crosshair & hitmarker
         self.draw_crosshair(surface, crosshair, dynamic_spread_px=dynamic_spread_px)
 
-        # Floating hit feedback
         cx, cy = self.width // 2, self.height // 2
         for fb in self.feedbacks:
             lbl = font.render(fb.text, True, fb.color)

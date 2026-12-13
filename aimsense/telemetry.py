@@ -1,4 +1,4 @@
-"""Biomechanical aim telemetry and round-level performance analysis."""
+"""Aim telemetry and round-level performance analysis."""
 
 from __future__ import annotations
 
@@ -302,7 +302,6 @@ class TelemetryTracker:
         ux, uy = self._flick_axis
         rad = self._target_ang_rad
 
-        # Analyze overshoot: did the crosshair travel significantly past the target center?
         max_past = 0.0
         for s in self._samples:
             past = s.err_yaw * ux + s.err_pitch * uy
@@ -316,7 +315,6 @@ class TelemetryTracker:
             (not sh.hit) and sh.signed_past_center > rad * 0.85 for sh in self._shots
         )
 
-        # Analyze undershoot: missed shot short of target OR decelerated short after initial flick
         undershoot_deg = 0.0
         undershot = False
 
@@ -326,7 +324,7 @@ class TelemetryTracker:
                 undershoot_deg = max(undershoot_deg, short_by)
                 undershot = True
 
-        # Also detect biomechanical "stop-short" undershoot before corrective micro-flick
+        # Also detect "stop-short" undershoot before a corrective micro-flick
         if not undershot and self._initial_dist > max(2.2, rad * 2.5) and len(self._samples) >= 5:
             peaked_fast = False
             for i in range(1, len(self._samples)):
@@ -466,8 +464,7 @@ class TelemetryTracker:
             else 0.0
         )
 
-        # Compute Composite Tactical Aim Score (0..100)
-        # Rewards: high accuracy, fast TTK, high path efficiency, headshot precision, low overshoot/jitter
+        # Composite aim score (0..100): accuracy, TTK speed, path/stability control, pace, and spam penalty
         acc_component = min(1.0, acc / 95.0) * 34.0
         # TTK score: ~240ms = full marks, ~950ms = near zero
         ttk_norm = max(0.0, min(1.0, (980.0 - avg_ttk) / 740.0))

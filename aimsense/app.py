@@ -1,4 +1,4 @@
-"""AimSense Lab Desktop Application (Tactical Performance Lab UI on Pygame-CE)."""
+"""AimSense Desktop Application (Pygame-CE)."""
 
 from __future__ import annotations
 
@@ -48,7 +48,6 @@ from aimsense.ui_kit import (
     BORDER,
     BORDER_SUBTLE,
     CARD,
-    CARD_ALT,
     CARD_ELEV,
     DANGER,
     DISABLED,
@@ -100,9 +99,8 @@ class AimSenseApp:
         os.environ.setdefault("SDL_HINT_RENDER_SCALE_QUALITY", "2")
 
         pygame.init()
-        pygame.display.set_caption("AimSense Lab — Calibración Bayesiana & Entrenamiento Progresivo")
+        pygame.display.set_caption("AimSense — Entrenador de puntería (solo para mancos)")
 
-        self.width, self.height = LOGICAL_W, LOGICAL_H
         self.profile: UserProfile = load_profile()
         self.screen = pygame.display.set_mode((LOGICAL_W, LOGICAL_H))
         self.vp = UIViewport(self.screen)
@@ -313,7 +311,7 @@ class AimSenseApp:
         sx = x_inp.parse()
         if not d or not sx:
             if not quiet:
-                self.status_msg = "Revisa que DPI y sensibilidad X sean números válidos."
+                self.status_msg = "El DPI y la sensi tienen que ser números mayores que 0."
             return False
         self.profile.dpi = d
         if self.profile.game_id == "fortnite":
@@ -322,7 +320,7 @@ class AimSenseApp:
             scp = scope_inp.parse()
             if not sy or not ads or not scp:
                 if not quiet:
-                    self.status_msg = "Revisa los 4 valores de Fortnite (X, Y, Objetivo, Mira)."
+                    self.status_msg = "Revisa los 4 datos de Fortnite (X, Y, Objetivo y Mira): todos deben ser mayores que 0."
                 return False
             self.profile.set_fortnite_four(sx, sy, ads, scp)
         else:
@@ -372,10 +370,8 @@ class AimSenseApp:
         # Brand mark + title
         self._draw_logo(22, 13, 38)
         brand = self.font_h2.render("AimSense", True, TEXT)
-        ai_tag = self.font_h2.render("LAB", True, ACCENT)
-        vp.blit(brand, (68, 13))
-        vp.blit(ai_tag, (68 + vp.tw(brand) + 5, 13))
-        sub_lbl = self.font_xs.render("TACTICAL PERFORMANCE LAB", True, MUTED)
+        vp.blit(brand, (68, 12))
+        sub_lbl = self.font_xs.render("SOLO PARA MANCOS", True, ACCENT)
         vp.blit(sub_lbl, (68, 36))
 
         # Five main navigation tabs with bottom indicator bar on active tab
@@ -444,9 +440,9 @@ class AimSenseApp:
         ph = rect.h - pad_t - pad_b
         ox, oy = rect.x + pad_l, rect.y + pad_t
 
-        title = self.font_card.render("Curva Bayesiana · Rendimiento Esperado vs cm/360", True, TEXT)
+        title = self.font_card.render("Rendimiento estimado según cm/360", True, TEXT)
         vp.blit(title, (rect.x + 18, rect.y + 13))
-        draw_badge(vp, rect.right - 122, rect.y + 10, "GP MODEL", self.font_xs, fg=BLUE, bg=BLUE_DARK, border=BLUE)
+        draw_badge(vp, rect.right - 118, rect.y + 10, "CURVA", self.font_xs, fg=BLUE, bg=BLUE_DARK, border=BLUE)
 
         # Recessed plot canvas
         vp.draw_rect(BG, (ox, oy, pw, ph), border_radius=6)
@@ -514,7 +510,7 @@ class AimSenseApp:
                 )
 
     def _run_ai_calibration_flow(self, progressive: bool = False) -> None:
-        """Execute either the 5-stage Progressive Program or Fast Pure-Hand Bayesian Calibration."""
+        """Execute either the 5-stage calibration or fast hipfire calibration."""
         self._apply_inline_inputs(from_ai_tab=True)
         stages = build_progressive_stages(self.profile.game_id) if progressive else []
         total_rounds = len(stages) if progressive else self.profile.calibration_rounds
@@ -637,7 +633,7 @@ class AimSenseApp:
                     bg=ACCENT_DARK,
                     border=ACCENT,
                 )
-                h = self.font_h1.render(f"Ronda completada — Score {obs.score:.1f}/100", True, TEXT)
+                h = self.font_h1.render(f"Ronda lista — Score {obs.score:.1f}/100", True, TEXT)
                 self.vp.blit(h, (cx + 150, cy_c + 18))
                 draw_progress_bar(
                     self.vp,
@@ -668,7 +664,7 @@ class AimSenseApp:
                 self.vp.draw_rect(BG, (cx + 28, sy + 8, cw - 56, 118), border_radius=8)
                 self.vp.draw_rect(BORDER_SUBTLE, (cx + 28, sy + 8, cw - 56, 118), width=1, border_radius=8)
                 nxt_title = self.font_card.render(
-                    f"Siguiente ajuste Bayesiano -> {next_cm:.1f} cm/360 ({next_sens} en {game_spec.name})",
+                    f"Siguiente prueba -> {next_cm:.1f} cm/360 ({next_sens} en {game_spec.name})",
                     True,
                     WARN,
                 )
@@ -691,7 +687,7 @@ class AimSenseApp:
             confidence_pct=res.confidence_pct,
             best_score=res.best_observed_score,
         )
-        self.status_msg = "¡Calibración completada!"
+        self.status_msg = "¡Calibración lista! Revisa tu nueva sensi."
 
     def _draw_ai_tab(self, lpos: Tuple[int, int]) -> List[Tuple[str, Callable[[], None]]]:
         vp = self.vp
@@ -703,11 +699,11 @@ class AimSenseApp:
             draw_card(vp, (645, 78, 605, 602))
 
             # Left card: Connected 5-stage progressive calibration pipeline
-            draw_badge(vp, 466, 94, "BAYESIANO GP", self.font_xs, fg=ACCENT, bg=ACCENT_DARK, border=ACCENT)
-            vp.blit(self.font_h1.render("Programa Progresivo", True, TEXT), (52, 92))
+            draw_badge(vp, 466, 94, "POR ETAPAS", self.font_xs, fg=ACCENT, bg=ACCENT_DARK, border=ACCENT)
+            vp.blit(self.font_h1.render("Calibración por Etapas", True, TEXT), (52, 92))
             draw_wrapped_text(
                 vp,
-                "Ajuste adaptativo por etapas: mide tu biomecánica escalando de tracking puro a combate real.",
+                "Encuentra tu sensi paso a paso: arrancas siguiendo blancos sin disparar y acabas lidiando con recoil y dispersión.",
                 52,
                 126,
                 550,
@@ -716,11 +712,11 @@ class AimSenseApp:
             )
 
             stages_ui = [
-                ("1", "Control Puro", "Tracking sin disparo para aislar fluidez y cm/360 base.", "BÁSICO", ACCENT, ACCENT_DARK),
-                ("2", "Cadencia Anti-Spam", "Tiros semi-auto con bloqueo real para confirmar flicks X/Y.", "SEMI", BLUE, BLUE_DARK),
-                ("3", "Control de Bloom", "Dispersión dinámica y first-shot accuracy en ADS.", "BLOOM", BLUE, BLUE_DARK),
-                ("4", "Control de Recoil", "Tracking + disparo compensando retroceso sobre objetivos con HP.", "RECOIL", WARN, (62, 48, 22)),
-                ("5", "Combate Pro Completo", "Recoil + bloom + munición, recarga [R] y mira lejana.", "PRO", DANGER, (66, 26, 34)),
+                ("1", "Control Puro", "Seguimiento sin disparar para ver si tu sensi base fluye.", "BÁSICO", ACCENT, ACCENT_DARK),
+                ("2", "Cadencia Anti-Spam", "Tiros semi-auto con freno real para confirmar flicks.", "SEMI", BLUE, BLUE_DARK),
+                ("3", "Control de Bloom", "Dispersión al disparar seguido; aquí manda soltar ráfagas.", "BLOOM", BLUE, BLUE_DARK),
+                ("4", "Control de Recoil", "Sigue blancos con vida compensando el retroceso.", "RECOIL", WARN, (62, 48, 22)),
+                ("5", "Con todo encima", "Recoil, bloom, cargador, recarga [R] y mira lejana.", "TRYHARD", DANGER, (66, 26, 34)),
             ]
             spine_x = 68
             vp.draw_line(BORDER, (spine_x, 198), (spine_x, 502), 2)
@@ -742,14 +738,14 @@ class AimSenseApp:
 
             prog_btn = Button(
                 pygame.Rect(52, 548, 552, 50),
-                f"Iniciar Programa Progresivo (5 Etapas · {gspec.name})",
+                f"Iniciar Calibración (5 etapas · {gspec.name})",
                 bg=ACCENT_DARK,
                 border=ACCENT,
                 accent_bar=MINT,
             )
             fast_btn = Button(
                 pygame.Rect(52, 608, 552, 42),
-                f"Calibración Rápida Bayesiana ({self.profile.calibration_rounds} rondas · Sin recoil)",
+                f"Calibración Rápida ({self.profile.calibration_rounds} rondas · Sin recoil)",
                 bg=CARD_ELEV,
                 fg=BLUE,
                 border=BLUE,
@@ -823,7 +819,7 @@ class AimSenseApp:
             if not self.profile.calibrations:
                 vp.draw_rect(BG_SEC, (668, cal_sep_y + 42, 558, 72), border_radius=8)
                 vp.blit(
-                    self.font_body.render("Aún no completaste una calibración en este perfil.", True, MUTED),
+                    self.font_body.render("Todavía no has hecho ninguna calibración con este perfil.", True, MUTED),
                     (686, cal_sep_y + 68),
                 )
             else:
@@ -849,7 +845,7 @@ class AimSenseApp:
             # Elevated hero result card
             draw_card(vp, (30, 76, 1220, 124), elevated=True, border_col=ACCENT, accent_top=ACCENT)
             draw_badge(
-                vp, 52, 90, "CALIBRACIÓN ÓPTIMA", self.font_xs, fg=ACCENT, bg=ACCENT_DARK, border=ACCENT, height=22
+                vp, 52, 90, "SENSI RECOMENDADA", self.font_xs, fg=ACCENT, bg=ACCENT_DARK, border=ACCENT, height=22
             )
             draw_badge(
                 vp,
@@ -874,7 +870,7 @@ class AimSenseApp:
             vp.blit(self.font_hero.render(headline, True, TEXT), (52, 120))
             sub_val = self.font_sm.render(
                 f"Base física: {res.optimal_cm_360:.1f} cm/360 @ {int(self.profile.dpi)} DPI   ·   "
-                f"Mejor score observado: {res.best_observed_score:.1f}/100 ({res.best_observed_cm_360:.1f} cm/360)",
+                f"Mejor marca: {res.best_observed_score:.1f}/100 ({res.best_observed_cm_360:.1f} cm/360)",
                 True,
                 MUTED,
             )
@@ -934,7 +930,7 @@ class AimSenseApp:
             self._draw_gp_curve(pygame.Rect(30, 214, 680, 464), res, lpos=lpos)
 
             draw_card(vp, (730, 214, 520, 464))
-            draw_section_header(vp, 752, 228, 476, "Diagnóstico Biomecánico", self.font_h2, TEXT)
+            draw_section_header(vp, 752, 228, 476, "Lectura de tu puntería", self.font_h2, TEXT)
 
             # Visual overshoot vs undershoot bar derived from calibration rounds
             obs_list = res.observations or []
@@ -954,7 +950,7 @@ class AimSenseApp:
             for line in res.diagnosis_lines:
                 dy = draw_wrapped_text(vp, "• " + line, 752, dy, 476, self.font_sm, TEXT) + 4
 
-            dy = draw_section_header(vp, 752, dy + 6, 476, "Plan de Mejora Recomendado", self.font_h2, WARN)
+            dy = draw_section_header(vp, 752, dy + 6, 476, "Qué entrenar ahora", self.font_h2, WARN)
             for tip in res.training_tips:
                 dy = draw_wrapped_text(vp, "-> " + tip, 752, dy, 476, self.font_sm, MUTED) + 4
 
@@ -1018,17 +1014,17 @@ class AimSenseApp:
         self.last_round_metrics = results[-1]
         avg_sc = sum(r.composite_score for r in results) / len(results)
         avg_ac = sum(r.accuracy_pct for r in results) / len(results)
-        self.status_msg = f"¡Warmup diario completado! Score medio: {avg_sc:.1f}/100 | Precisión: {avg_ac:.1f}%"
+        self.status_msg = f"Warmup terminado. Media: {avg_sc:.1f}/100 · {avg_ac:.1f}% acierto"
 
     def _draw_train_tab(self, lpos: Tuple[int, int]) -> List[Tuple[str, Callable[[], None]]]:
         vp = self.vp
         actions: List[Tuple[str, Callable[[], None]]] = []
         gspec = get_game(self.profile.game_id)
 
-        vp.blit(self.font_h1.render("Campo de Entrenamiento 3D", True, TEXT), (30, 76))
+        vp.blit(self.font_h1.render("Galería de Tiro 3D", True, TEXT), (30, 76))
         draw_badge(
             vp,
-            364,
+            274,
             82,
             f"{gspec.name.upper()} · FOV {gspec.default_hfov:.0f}°",
             self.font_xs,
@@ -1077,14 +1073,14 @@ class AimSenseApp:
 
         # Highlighted Daily Warmup CTA card
         draw_card(vp, (668, 134, 562, 74), elevated=True, border_col=ACCENT, accent_top=ACCENT, radius=10)
-        vp.blit(self.font_card.render("Rutina Diaria Guiada · Warmup 3m", True, MINT), (684, 146))
+        vp.blit(self.font_card.render("Warmup Diario (3 min)", True, MINT), (684, 146))
         vp.blit(
-            self.font_sm.render("4 rondas rápidas de 40s sin modificar tu sensibilidad.", True, MUTED),
+            self.font_sm.render("4 rondas de 40s para soltar la mano sin mover tu sensi.", True, MUTED),
             (684, 172),
         )
         warmup_btn = Button(
             pygame.Rect(1038, 149, 178, 44),
-            "Warmup Diario (3m)",
+            "Hacer Warmup (3m)",
             bg=ACCENT_DARK,
             border=ACCENT,
             accent_bar=MINT,
@@ -1143,7 +1139,7 @@ class AimSenseApp:
 
         vp.blit(self.font_sm.render("Mecánica", True, MUTED), (668, 342))
         mx = 766
-        short_mech = {"pure": "Puro", "bloom": "Solo Bloom", "recoil": "Solo Recoil", "full": "Completo"}
+        short_mech = {"pure": "Puro", "bloom": "Solo Bloom", "recoil": "Solo Recoil", "full": "Con todo"}
         for mid in ("pure", "bloom", "recoil", "full"):
             active = self.selected_mechanics == mid
             b = Button(
@@ -1191,13 +1187,13 @@ class AimSenseApp:
         if lb_h:
             actions.append(("launch_train", self._launch_training))
 
-        draw_section_header(vp, 668, 424, 562, "Telemetría de Última Ronda", self.font_h2, TEXT)
+        draw_section_header(vp, 668, 424, 562, "Resumen de tu última ronda", self.font_h2, TEXT)
 
         if self.last_round_metrics is None:
             vp.draw_rect(BG_SEC, (668, 466, 562, 188), border_radius=8)
             draw_wrapped_text(
                 vp,
-                "Completa una ronda o un Warmup Diario para ver el análisis biomecánico: Score, TTK, Overshoot vs Undershoot, Eficiencia de Trazo, Micro-Jitter y bloqueos anti-spam.",
+                "Juega una ronda o un Warmup para ver aquí tus números: Score, TTK, si te pasaste o te quedaste corto, trazo y clics spameados.",
                 688,
                 512,
                 522,
@@ -1209,20 +1205,20 @@ class AimSenseApp:
             is_cont = SCENARIOS.get(m.scenario_id, SCENARIOS["micro_flick"]).is_continuous_track
             if is_cont:
                 rows = [
-                    ("Score Compuesto", f"{m.composite_score:.1f} / 100", ACCENT),
-                    ("Tiempo en Objetivo", f"{m.accuracy_pct:.1f}%  ({m.headshot_pct:.0f}% HS)", TEXT),
-                    ("Error Angular Promedio", f"{m.avg_tracking_err_deg:.2f}°", BLUE),
-                    ("Over-track / Lag", f"{m.overshoot_rate*100:.0f}%  /  {m.undershoot_rate*100:.0f}%", WARN),
+                    ("Score", f"{m.composite_score:.1f} / 100", ACCENT),
+                    ("Encima del blanco", f"{m.accuracy_pct:.1f}%  ({m.headshot_pct:.0f}% HS)", TEXT),
+                    ("Error angular medio", f"{m.avg_tracking_err_deg:.2f}°", BLUE),
+                    ("Te pasas / te quedas corto", f"{m.overshoot_rate*100:.0f}%  /  {m.undershoot_rate*100:.0f}%", WARN),
                     ("Estabilidad (Jitter)", f"{m.jitter_index:.2f} rev / 3s", TEXT),
                 ]
             else:
                 rows = [
-                    ("Score Compuesto", f"{m.composite_score:.1f} / 100", ACCENT),
-                    ("Precisión / Headshots", f"{m.accuracy_pct:.1f}%  /  {m.headshot_pct:.1f}% HS", TEXT),
+                    ("Score", f"{m.composite_score:.1f} / 100", ACCENT),
+                    ("Acierto / Headshots", f"{m.accuracy_pct:.1f}%  /  {m.headshot_pct:.1f}% HS", TEXT),
                     ("TTK / Reacción", f"{m.avg_ttk_ms:.0f} ms  /  {m.avg_reaction_ms:.0f} ms", BLUE),
-                    ("Overshoot / Undershoot", f"{m.overshoot_rate*100:.0f}% ({m.avg_overshoot_deg:.1f}°)  /  {m.undershoot_rate*100:.0f}% ({m.avg_undershoot_deg:.1f}°)", WARN),
-                    ("Eficiencia de Trazo", f"{m.avg_path_efficiency*100:.1f}%", BLUE),
-                    ("Micro-Jitter", f"{m.jitter_index:.2f} rev/obj", TEXT),
+                    ("Te pasas / te quedas corto", f"{m.overshoot_rate*100:.0f}% ({m.avg_overshoot_deg:.1f}°)  /  {m.undershoot_rate*100:.0f}% ({m.avg_undershoot_deg:.1f}°)", WARN),
+                    ("Trazo recto", f"{m.avg_path_efficiency*100:.1f}%", BLUE),
+                    ("Temblor cerca (Jitter)", f"{m.jitter_index:.2f} rev/obj", TEXT),
                     ("Bajas · Tiros · Spam", f"{m.targets_hit} bajas · {m.shots_fired} tiros · {m.spam_attempts} spam", MUTED),
                 ]
             ry = 464
@@ -1238,9 +1234,9 @@ class AimSenseApp:
     def _draw_converter_tab(self, lpos: Tuple[int, int]) -> List[Tuple[str, Callable[[], None]]]:
         vp = self.vp
         actions: List[Tuple[str, Callable[[], None]]] = []
-        vp.blit(self.font_h1.render("Conversor Universal de Sensibilidad", True, TEXT), (30, 76))
+        vp.blit(self.font_h1.render("Pasa tu sensi de un juego a otro", True, TEXT), (30, 76))
         vp.blit(
-            self.font_sm.render("Conversión física exacta preservando cm/360 y memoria muscular entre juegos y DPIs.", True, MUTED),
+            self.font_sm.render("Te iguala los cm/360 de cadera entre juegos y DPIs (el eDPI cambia según el juego).", True, MUTED),
             (30, 108),
         )
 
@@ -1288,12 +1284,12 @@ class AimSenseApp:
         if s_val and d1:
             cm_in = sens_to_cm360(s_val, d1, self.conv_from_game)
             edpi_in = compute_edpi(s_val, d1)
-            vp.blit(self.font_xs.render("PERFIL FÍSICO DE ENTRADA", True, MUTED), (74, 428))
+            vp.blit(self.font_xs.render("TU SENSI ACTUAL", True, MUTED), (74, 428))
             vp.blit(self.font_mono_lg.render(f"{cm_in:.2f} cm/360", True, TEXT), (74, 456))
             vp.blit(self.font_body.render(f"eDPI Origen: {edpi_in:.0f}", True, ACCENT), (74, 502))
             vp.blit(self.font_xs.render(f"Juego: {get_game(self.conv_from_game).name} @ {int(d1)} DPI", True, MUTED), (74, 534))
         else:
-            vp.blit(self.font_body.render("Ingresa sensibilidad y DPI válidos.", True, DANGER), (74, 486))
+            vp.blit(self.font_body.render("El DPI y la sensi tienen que ser números mayores que 0.", True, DANGER), (74, 486))
 
         draw_section_header(vp, 699, 152, 526, "Destino Equivalente", self.font_h2, BLUE, right_tag="OUTPUT", right_font=self.font_xs)
         self.conv_dpi_to_in.draw(vp, self.font_mono, self.font_xs, hover=self.conv_dpi_to_in.rect.collidepoint(lpos))
@@ -1328,7 +1324,7 @@ class AimSenseApp:
             edpi_to = compute_edpi(out_s, d2)
 
             vp.blit(
-                self.font_xs.render(f"RESULTADO EXACTO PARA {get_game(self.conv_to_game).name.upper()}", True, ACCENT),
+                self.font_xs.render(f"SENSI EQUIVALENTE EN {get_game(self.conv_to_game).name.upper()}", True, ACCENT),
                 (720, 428),
             )
             vp.blit(self.font_mono_lg.render(f"{out_str}", True, MINT), (720, 454))
@@ -1357,7 +1353,7 @@ class AimSenseApp:
                 actions.append(("sync_conv", apply_conv))
         else:
             vp.blit(
-                self.font_body.render("Ingresa valores numéricos válidos mayores a 0.", True, DANGER),
+                self.font_body.render("El DPI y la sensi tienen que ser números mayores que 0.", True, DANGER),
                 (720, 486),
             )
 
@@ -1366,8 +1362,8 @@ class AimSenseApp:
     def _draw_analytics_tab(self, lpos: Tuple[int, int]) -> List[Tuple[str, Callable[[], None]]]:
         vp = self.vp
         actions: List[Tuple[str, Callable[[], None]]] = []
-        vp.blit(self.font_h1.render("Panel de Telemetría Multi-Día", True, TEXT), (30, 76))
-        draw_badge(vp, 396, 82, "DATOS LOCALES", self.font_xs, fg=BLUE, bg=BLUE_DARK, border=BLUE)
+        vp.blit(self.font_h1.render("Historial y Progreso", True, TEXT), (30, 76))
+        draw_badge(vp, 286, 82, "EN TU PC", self.font_xs, fg=BLUE, bg=BLUE_DARK, border=BLUE)
 
         def export_csv() -> None:
             out_path = export_sessions_csv(self.profile)
@@ -1401,8 +1397,12 @@ class AimSenseApp:
         kpi_w = 294
         # KPI 1
         draw_card(vp, (kx, 122, kpi_w, 74), accent_top=TEXT, radius=10)
+        d_act = int(summary["active_days"])
+        r_tot = int(summary["total_sessions"])
+        d_word = "día" if d_act == 1 else "días"
+        r_word = "ronda" if r_tot == 1 else "rondas"
         vp.blit(self.font_xs.render("DÍAS ACTIVOS / RONDAS", True, MUTED), (kx + 16, 132))
-        vp.blit(self.font_h2.render(f"{summary['active_days']} días · {summary['total_sessions']} rondas", True, TEXT), (kx + 16, 156))
+        vp.blit(self.font_h2.render(f"{d_act} {d_word} · {r_tot} {r_word}", True, TEXT), (kx + 16, 156))
 
         # KPI 2
         kx += 309
@@ -1442,7 +1442,7 @@ class AimSenseApp:
         if len(sessions) < 2:
             vp.draw_rect(BG, (52, 260, 1176, 126), border_radius=8)
             vp.blit(
-                self.font_body.render("Completa al menos 2 rondas de entrenamiento o calibración para graficar tu evolución.", True, MUTED),
+                self.font_body.render("Juega al menos 2 rondas para ver tu gráfica de progreso.", True, MUTED),
                 (72, 312),
             )
         else:
@@ -1523,7 +1523,7 @@ class AimSenseApp:
     def _draw_settings_tab(self, lpos: Tuple[int, int]) -> List[Tuple[str, Callable[[], None]]]:
         vp = self.vp
         actions: List[Tuple[str, Callable[[], None]]] = []
-        vp.blit(self.font_h1.render("Ajustes de Laboratorio y Pantalla", True, TEXT), (30, 76))
+        vp.blit(self.font_h1.render("Ajustes de AimSense", True, TEXT), (30, 76))
 
         draw_card(vp, (30, 118, 595, 560), accent_top=ACCENT)
         draw_card(vp, (645, 118, 605, 560), accent_top=BLUE)
@@ -1595,7 +1595,7 @@ class AimSenseApp:
             actions.append(("save_settings", lambda: self._apply_inline_inputs(from_ai_tab=False)))
 
         # Right card: Crosshair preview + Audio + Display
-        draw_section_header(vp, 668, 134, 558, "Mira Personalizada (Crosshair)", self.font_h2, BLUE)
+        draw_section_header(vp, 668, 134, 558, "Mira (Crosshair)", self.font_h2, BLUE)
         pr_rect = vp.rect(668, 174, 558, 122)
         vp.draw_rect(BG, (668, 174, 558, 122), border_radius=10)
         vp.draw_rect(BORDER, (668, 174, 558, 122), width=1, border_radius=10)
@@ -1700,7 +1700,7 @@ class AimSenseApp:
             actions.append(("toggle_sound", toggle_sound))
 
         vp.blit(
-            self.font_xs.render("Audio táctico procedural (disparo, hit, headshot, recarga)", True, MUTED),
+            self.font_xs.render("Sonidos al disparar, pegar, headshot y recargar", True, MUTED),
             (944, 400),
         )
 
@@ -1863,7 +1863,7 @@ def run_intro_splash(duration_s: float = 2.2) -> bool:
     w, h = 560, 292
     is_dummy = os.environ.get("SDL_VIDEODRIVER") == "dummy"
     flags = 0 if is_dummy else pygame.NOFRAME
-    pygame.display.set_caption("AimSense Lab — Iniciando")
+    pygame.display.set_caption("AimSense — Iniciando")
     splash_screen = pygame.display.set_mode((w, h), flags)
     icon_surf = load_brand_logo("logo_badge_64.png")
     logo_surf = load_brand_logo("logo_header.png")
@@ -1876,11 +1876,11 @@ def run_intro_splash(duration_s: float = 2.2) -> bool:
     f_hint = pygame.font.SysFont("Segoe UI", 11)
 
     steps = [
-        (0.00, "Verificando perfil local y calibraciones..."),
-        (0.24, "Inicializando motor gráfico 3D y raycast..."),
-        (0.50, "Cargando optimizador Bayesiano (GP)..."),
-        (0.76, "Preparando audio táctico y telemetría..."),
-        (0.92, "Listo — Abriendo AimSense Lab"),
+        (0.00, "Leyendo tu perfil y tus sensis..."),
+        (0.24, "Montando la galería de tiro 3D..."),
+        (0.50, "Preparando el calibrador matemático..."),
+        (0.76, "Cargando sonidos y marcadores..."),
+        (0.92, "Listo. A ver cómo andan esas manos."),
     ]
 
     clock = pygame.time.Clock()
@@ -1935,12 +1935,10 @@ def run_intro_splash(duration_s: float = 2.2) -> bool:
         else:
             pygame.draw.circle(splash_screen, ACCENT, (75, 103), 30, 3)
 
-        t1 = f_title.render("AIMSENSE", True, TEXT)
-        t2 = f_title.render("LAB", True, ACCENT)
+        t1 = f_title.render("AIMSENSE", True, ACCENT)
         splash_screen.blit(t1, (130, 68))
-        splash_screen.blit(t2, (130 + t1.get_width() + 8, 68))
 
-        sub_lbl = f_sub.render("TACTICAL PERFORMANCE ENGINE", True, MUTED)
+        sub_lbl = f_sub.render("APP SOLO PARA MANCOS", True, TEXT)
         splash_screen.blit(sub_lbl, (130, 102))
 
         ver_bg = pygame.Rect(130, 128, 72, 22)
@@ -1949,7 +1947,7 @@ def run_intro_splash(duration_s: float = 2.2) -> bool:
         v_txt = f_meta.render("v1.2 BETA", True, BLUE)
         splash_screen.blit(v_txt, (ver_bg.centerx - v_txt.get_width() // 2, ver_bg.centery - v_txt.get_height() // 2))
 
-        sec_txt = f_hint.render("100% LOCAL · SIN TELEMETRÍA EXTERNA", True, DISABLED)
+        sec_txt = f_hint.render("GRATIS · SIN SUSCRIPCIONES · EN TU PC", True, DISABLED)
         splash_screen.blit(sec_txt, (214, 132))
 
         # Status text + percentage + animated bar in bottom strip
