@@ -1,4 +1,4 @@
-"""Multi-game FPS training scenarios with pure tracking, gunplay tracking, and difficulty scaling."""
+"""3D shooting range scenarios with tracking, gunplay, cover peeks, and difficulty scaling."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="micro_flick",
         name="Micro-Flick (Sixshot)",
         subtitle="Microajustes y confirmación 1-tap",
-        description="Objetivos pequeños a altura de cabeza. Entrena precisión al primer tiro sin spamear clic.",
+        description="Blancos chicos a altura de cabeza. Para afinar el primer tiro sin spamear clic.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=4,
@@ -45,7 +45,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="wide_flick",
         name="Wide Flick & Giros",
         subtitle="Flicks amplios y ráfagas",
-        description="Objetivos alternados en ángulos amplios (±34°). Evalúa overshoot, undershoot y giros rápidos.",
+        description="Blancos alternados en ángulos amplios (±34°). Para corregir si te pasas o te quedas corto.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=3,
@@ -59,7 +59,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="angle_hold",
         name="Angle Hold (Peeks)",
         subtitle="Reflejos desde cobertura",
-        description="Un objetivo aparece asomándose desde pilares a altura de cabeza. Mide reacción y primer tiro.",
+        description="Un blanco se asoma desde los pilares. Mide reflejos y primer tiro.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=1,
@@ -73,7 +73,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="strafe_peek",
         name="Strafe Peek & Click",
         subtitle="Contra-strafe y burst control",
-        description="Objetivos con movimiento lateral impredecible. Entrena ráfagas cortas y confirmación en movimiento.",
+        description="Blancos con movimiento lateral impredecible para entrenar ráfagas cortas.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=1,
@@ -87,7 +87,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="pure_track",
         name="Tracking Puro 3D",
         subtitle="Solo seguimiento (sin disparar)",
-        description="Sigue con la mira las curvas 3D y planeos sin hacer clic. Mide fluidez y % puro en objetivo.",
+        description="Sigue curvas y planeos 3D sin hacer clic. Mide fluidez y tiempo encima del blanco.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=1,
@@ -102,7 +102,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="shoot_track",
         name="Tracking + Disparo",
         subtitle="AR / SMG con vida, recoil y bloom",
-        description="Dispara en movimiento sobre un objetivo con HP controlando cadencia, recoil, dispersión y recarga.",
+        description="Dispara en movimiento sobre un blanco con vida controlando cadencia, recoil y recarga.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=1,
@@ -118,7 +118,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="close_box",
         name="Box-Fight & Shotgun",
         subtitle="Corta distancia, saltos y eje Y",
-        description="Objetivos cercanos (6–10m) que saltan y strafean. Entrena flicks verticales y cadencia de escopeta.",
+        description="Blancos cercanos (6–10 m) que saltan y se mueven. Para flicks verticales y escopeta.",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=2,
@@ -132,7 +132,7 @@ SCENARIOS: dict[str, ScenarioSpec] = {
         id="scope_precision",
         name="Mira / Scope Lejana",
         subtitle="Francotirador / Mira lejana",
-        description="Objetivos lejanos (28–38m) con zoom de mira. Entrena y calibra tu 'Sensibilidad de la mira (%)'.",
+        description="Blancos lejanos (28–38 m) con zoom. Para ajustar tu sensibilidad de mira (%).",
         default_duration_s=45.0,
         calibration_duration_s=18.0,
         max_active_targets=2,
@@ -199,6 +199,7 @@ class ScenarioDirector:
         speed_scale: float = 1.0,
         target_hp: float = 100.0,
     ) -> None:
+        # Keep legacy 'smooth_track' id mapped to 'pure_track' for older saved sessions.
         alias = "pure_track" if scenario_id == "smooth_track" else scenario_id
         self.spec = SCENARIOS.get(alias, SCENARIOS["micro_flick"])
         self.rng = random.Random(seed)

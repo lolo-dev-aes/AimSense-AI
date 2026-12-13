@@ -1,4 +1,4 @@
-"""Entry point for AimSense AI desktop application."""
+"""Entry point for AimSense."""
 
 from aimsense.app import main
 

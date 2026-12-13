@@ -93,9 +93,9 @@ def test_export_calibration_report_txt(tmp_path):
     out = export_calibration_report_txt(res, prof, output_path=tmp_path / "reporte.txt")
     assert out.exists()
     content = out.read_text(encoding="utf-8")
-    assert "AIMSENSE AI - REPORTE DE CALIBRACION" in content
+    assert "AIMSENSE - REPORTE DE CALIBRACION" in content
     assert "VALORES EXACTOS PARA FORTNITE" in content
-    assert "DIAGNOSTICO BIOMECANICO DEL ASISTENTE IA" in content
+    assert "LECTURA DE TU PUNTERIA" in content
     assert "PLAN DE MEJORA Y RECOMENDACIONES" in content
     assert "DETALLE RONDA POR RONDA" in content
     assert "CURVA BAYESIANA" in content

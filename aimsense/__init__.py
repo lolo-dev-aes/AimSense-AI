@@ -1,3 +1,3 @@
-"""AimSense AI - Local Adaptive Sensitivity Optimizer & Tactical FPS Trainer."""
+"""AimSense - Buscador de sensibilidad y entrenador de puntería 3D."""
 
-__version__ = "1.0.0"
+__version__ = "1.2.0-beta.1"

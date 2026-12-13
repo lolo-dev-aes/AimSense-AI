@@ -48,7 +48,6 @@ from aimsense.ui_kit import (
     BORDER,
     BORDER_SUBTLE,
     CARD,
-    CARD_ALT,
     CARD_ELEV,
     DANGER,
     DISABLED,
@@ -102,7 +101,6 @@ class AimSenseApp:
         pygame.init()
         pygame.display.set_caption("AimSense Lab — Calibración Bayesiana & Entrenamiento Progresivo")
 
-        self.width, self.height = LOGICAL_W, LOGICAL_H
         self.profile: UserProfile = load_profile()
         self.screen = pygame.display.set_mode((LOGICAL_W, LOGICAL_H))
         self.vp = UIViewport(self.screen)

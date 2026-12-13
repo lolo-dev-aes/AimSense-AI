@@ -1,4 +1,4 @@
-"""Procedural zero-asset tactical audio feedback (shot, hit, headshot, reload, anti-spam)."""
+"""In-memory audio feedback (shot, hit, headshot, reload, anti-spam) without external WAVs."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pygame
 
 
 class SoundEngine:
-    """Synthesizes crisp 16-bit PCM feedback effects in memory via NumPy + pygame.mixer."""
+    """Synthesizes 16-bit PCM feedback effects in memory via NumPy and pygame.mixer."""
 
     def __init__(self, enabled: bool = True) -> None:
         self.enabled = enabled

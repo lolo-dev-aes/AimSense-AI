@@ -24,7 +24,7 @@ DIFFICULTIES: dict[str, DifficultySpec] = {
     "easy": DifficultySpec(
         id="easy",
         name="Principiante",
-        description="Objetivos cómodos, sin recoil ni bloom, munición infinita. Anti-spam activo.",
+        description="Blancos grandes, sin recoil ni dispersión y balas infinitas.",
         target_scale=1.18,
         speed_scale=0.82,
         recoil_scale=0.0,
@@ -45,8 +45,8 @@ DIFFICULTIES: dict[str, DifficultySpec] = {
     ),
     "hard": DifficultySpec(
         id="hard",
-        name="Difícil (Pro)",
-        description="Objetivos chicos y rápidos, recoil y dispersión completos, recarga exigente.",
+        name="Difícil (Tryhard)",
+        description="Blancos chicos y rápidos, con recoil, dispersión y recarga.",
         target_scale=0.84,
         speed_scale=1.22,
         recoil_scale=1.05,
@@ -74,7 +74,7 @@ MECHANICS_MODES: dict[str, MechanicsSpec] = {
         use_recoil=False,
         use_bloom=False,
         use_ammo=False,
-        description="Solo cadencia anti-spam y puntería pura de mano.",
+        description="Solo freno anti-spam y puntería a pelo.",
     ),
     "bloom": MechanicsSpec(
         id="bloom",
@@ -94,11 +94,11 @@ MECHANICS_MODES: dict[str, MechanicsSpec] = {
     ),
     "full": MechanicsSpec(
         id="full",
-        name="Completo (Recoil+Bloom)",
+        name="Con todo (Recoil + Bloom)",
         use_recoil=True,
         use_bloom=True,
         use_ammo=True,
-        description="Simulación real completa: recoil, dispersión y munición.",
+        description="Con todo: recoil, dispersión y cargador.",
     ),
 }
 
