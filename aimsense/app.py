@@ -1397,8 +1397,12 @@ class AimSenseApp:
         kpi_w = 294
         # KPI 1
         draw_card(vp, (kx, 122, kpi_w, 74), accent_top=TEXT, radius=10)
+        d_act = int(summary["active_days"])
+        r_tot = int(summary["total_sessions"])
+        d_word = "día" if d_act == 1 else "días"
+        r_word = "ronda" if r_tot == 1 else "rondas"
         vp.blit(self.font_xs.render("DÍAS ACTIVOS / RONDAS", True, MUTED), (kx + 16, 132))
-        vp.blit(self.font_h2.render(f"{summary['active_days']} días · {summary['total_sessions']} rondas", True, TEXT), (kx + 16, 156))
+        vp.blit(self.font_h2.render(f"{d_act} {d_word} · {r_tot} {r_word}", True, TEXT), (kx + 16, 156))
 
         # KPI 2
         kx += 309
