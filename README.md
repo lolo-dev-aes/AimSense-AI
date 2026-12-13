@@ -1,34 +1,40 @@
-# AimSense Lab
+# AimSense
 
-Herramienta local y gratuita para calibrar sensibilidad con **Optimización Bayesiana (Gaussian Process)** y entrenar puntería 3D en **Fortnite**, **Valorant**, **CS2**, **Apex Legends**, **Overwatch 2** y **Rainbow Six Siege**.
+Entrenador de puntería y buscador de sensibilidad. App solo para mancos: gratis y sin suscripciones.
 
-## Qué trae
+## Descarga rápida
 
-- **Calibración Progresiva (5 etapas) y Rápida:** ajusta tu `cm/360` por etapas (tracking, semi-auto, bloom, recoil y combate completo) con reporte descargable en `.TXT`.
-- **Fortnite nativo:** carga directa de los 4 valores reales (`Eje X`, `Eje Y`, `Objetivo` y `Mira`) + `DPI`.
-- **Entrenamiento 3D + Warmup Diario (3m):** 8 escenarios, 3 dificultades, 6 armas con recarga (`R`) y límite anti-spam, además de reglas separadas de recoil y bloom.
-- **Conversor universal:** conversión física exacta por `cm/360` y `eDPI`.
-- **Analíticas multi-día:** comparativa de sesiones, balance overshoot/undershoot, audio táctico opcional y exportación a `.CSV`.
-- **Pantalla y mira:** crosshair configurable, modo ventana / pantalla completa (`F11`) y soporte para `1280×720`, `1366×768`, `1600×900`, `1920×1080` y `2560×1440`.
+1. Ve a **Releases** (a la derecha en GitHub) y baja **`AimSense-AI.exe`**.
+2. Ábrelo directo (si Windows te frena con SmartScreen, pulsa **Más información → Ejecutar de todas formas**).
+3. Tu perfil, mira e historial se guardan en `%LOCALAPPDATA%\AimSenseLab\profile.json`.
 
-## Descarga rápida (`.exe`)
+<!-- ESPACIO PARA CAPTURAS / GIF
+Reemplaza este bloque cuando subas capturas o un GIF:
+![AimSense en acción](docs/captura.png)
+-->
 
-1. Entra a **Releases** (a la derecha en GitHub) y descarga **`AimSense-AI.exe`**.
-2. Ejecútalo directo (si sale Windows SmartScreen: **Más información → Ejecutar de todas formas**).
-3. Tu perfil e historial se guardan en `%LOCALAPPDATA%\AimSenseLab\profile.json`.
+## Qué hace
 
-## Desde código fuente
+- **Calibración en 5 etapas (o rápida):** ajusta tus `cm/360` desde seguimiento sin disparar hasta tiros con retroceso y dispersión. Si juegas Fortnite, cargas tus 4 sensibilidades reales (`X`, `Y`, `Objetivo` y `Mira`) + `DPI`.
+- **Galería 3D + Warmup de 3 minutos:** 8 ejercicios, 3 dificultades, 6 armas con recarga (`R`) y freno anti-spam para que no hagas trampa manteniendo el clic.
+- **Pasa tu sensi de un juego a otro:** calcula los mismos `cm/360` de cadera entre Fortnite, Valorant, CS2, Apex Legends, Overwatch 2 y Rainbow Six Siege.
+- **Historial y reportes:** guarda tus rondas, exporta calibraciones a `.TXT` y sesiones a `.CSV` para abrir en Excel.
+- **Personalización:** editor de mira, sonidos opcionales y resoluciones de `1280×720` a `2560×1440` o pantalla completa (`F11`).
 
-Requiere **Python 3.10+**:
+¿Quieres ver las fórmulas y qué mide exactamente por detrás? Léete [docs/detalles-tecnicos.md](docs/detalles-tecnicos.md).
 
-1. Ejecuta `setup_amigos.bat` para instalar el entorno `.venv`.
-2. Inicia con `run_aimsense.bat` o desde PowerShell:
+## Si prefieres correrlo desde Python
+
+Necesitas **Python 3.10+**:
+
+1. Ejecuta `setup_amigos.bat` para crear `.venv` e instalar dependencias.
+2. Abre `run_aimsense.bat` o lanza desde PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-Tests:
+Para pasar los tests:
 
 ```powershell
 .\.venv\Scripts\pytest.exe
